@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meteora DLMM Pro — On-Chain Wallet Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="masthead-main">
+        <div class="title-row">
+          <span class="pro-mark">DLMM Pro</span>
+          <h1>On-Chain Wallet Directory</h1>
+        </div>
+        <p class="subtitle">
+          Verified Solana addresses interacting with Meteora DLMM Pro via open/closed LP positions, pool deployments, and on-chain limit orders.
+        </p>
+        <div class="program-row">
+          <span class="meta-label">Program ID</span>
+          <button type="button" class="copy-chip" id="copyProgramBtn" data-copy="dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n">
+            <code class="mono">dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n</code>
+            <span class="copy-hint">Copy</span>
+          </button>
+          <a class="ext-link" href="https://solscan.io/account/dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n" target="_blank" rel="noopener noreferrer">Solscan</a>
+          <span class="updated-at" id="updatedAt">Loading snapshot…</span>
+        </div>
+      </div>
+
+      <aside class="beta-callout">
+        <div class="callout-head">Why fewer than 2,500 wallets appear on-chain?</div>
+        <p>
+          Meteora's private beta access is gated off-chain in <code>waitlist-api.meteora.ag</code> (<span id="waitlistCount">—</span> signups). Approved wallets that have not yet opened a position or launched a pool leave no on-chain trace, while the contract itself is permissionless for direct SDK/bot calls.
+        </p>
+      </aside>
+    </header>
+
+    <section class="ledger-metrics" aria-label="Snapshot summary">
+      <div class="metric-cell">
+        <span class="metric-label">Indexed wallets</span>
+        <strong class="metric-value mono" id="statTotalWallets">—</strong>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">LP wallets (open + closed)</span>
+        <strong class="metric-value mono" id="statLpWallets">—</strong>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Pool creators</span>
+        <strong class="metric-value mono" id="statCreators">—</strong>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Closed positions tracked</span>
+        <strong class="metric-value mono" id="statClosedPositions">—</strong>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Cumulative LP fees printed</span>
+        <strong class="metric-value mono accent-green" id="statTotalFees">—</strong>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Confirmed UI whitelisted</span>
+        <strong class="metric-value mono accent-cyan" id="statWhitelisted">—</strong>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filters and search">
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input mono"
+          placeholder="Search wallet address, launchpad, or pool…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="filter-pills" id="filterPills" role="tablist" aria-label="Wallet segment">
+        <button type="button" class="pill active" data-filter="all">All</button>
+        <button type="button" class="pill" data-filter="lp_any">LP (Open or Closed)</button>
+        <button type="button" class="pill" data-filter="lp_closed">Has Closed LP</button>
+        <button type="button" class="pill" data-filter="creators">Pool Creators</button>
+        <button type="button" class="pill" data-filter="limit_orders">Limit Orders</button>
+        <button type="button" class="pill" data-filter="whitelisted">UI Whitelisted</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <label class="toggle-check">
+          <input type="checkbox" id="eoaOnlyCheckbox" />
+          <span>EOA wallets only</span>
+        </label>
+
+        <select id="sortSelect" class="sort-select" aria-label="Sort wallets">
+          <option value="fees_desc">Sort: Fees Printed (High → Low)</option>
+          <option value="pnl_desc">Sort: Total PnL (High → Low)</option>
+          <option value="open_lp_desc">Sort: Open LP Positions</option>
+          <option value="closed_lp_desc">Sort: Closed LP Positions</option>
+          <option value="pools_created_desc">Sort: Pools Created</option>
+          <option value="limit_orders_desc">Sort: Limit Orders</option>
+          <option value="recent_desc">Sort: Latest Activity</option>
+        </select>
+
+        <button type="button" id="exportCsvBtn" class="btn-export">Export CSV</button>
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-live="polite">
+      <div class="table-meta">
+        <span id="resultsCount">Showing 0 wallets</span>
+        <span class="table-hint">Click any row to inspect pools and actions</span>
+      </div>
+      <div class="table-scroll">
+        <table class="wallet-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Wallet</th>
+              <th>Roles &amp; Type</th>
+              <th>UI WL</th>
+              <th class="num">Open LP</th>
+              <th class="num">Closed LP</th>
+              <th class="num">Limit Orders</th>
+              <th class="num">Pools Created</th>
+              <th class="num">Fees Printed</th>
+              <th class="num">Total PnL</th>
+              <th class="num">Last Active</th>
+              <th>Links</th>
+            </tr>
+          </thead>
+          <tbody id="walletTableBody">
+            <tr><td colspan="12" class="empty-state">Loading on-chain dataset…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="paginationBar"></div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Data sourced from Solana mainnet program accounts &amp; transactions, Meteora DLMM Pro API, and waitlist API.</span>
+      <span>Read-only public dashboard — no wallet connection required.</span>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
