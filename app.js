@@ -306,13 +306,13 @@ function renderTable() {
     aSol.rel = "noopener noreferrer";
     aSol.textContent = "Solscan";
     aSol.addEventListener("click", (e) => e.stopPropagation());
-    const aMet = document.createElement("a");
-    aMet.href = `https://app.meteora.ag/portfolio?wallet=${w.wallet}`;
-    aMet.target = "_blank";
-    aMet.rel = "noopener noreferrer";
-    aMet.textContent = "Meteora";
-    aMet.addEventListener("click", (e) => e.stopPropagation());
-    lg.append(aSol, aMet);
+    const aLp = document.createElement("a");
+    aLp.href = `https://app.lpagent.io/portfolio?address=${w.wallet}`;
+    aLp.target = "_blank";
+    aLp.rel = "noopener noreferrer";
+    aLp.textContent = "LP Agent";
+    aLp.addEventListener("click", (e) => e.stopPropagation());
+    lg.append(aSol, aLp);
     tdLinks.appendChild(lg);
 
     tr.append(
