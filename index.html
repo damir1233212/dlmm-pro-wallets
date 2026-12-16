@@ -66,6 +66,34 @@
       </div>
     </section>
 
+    <section class="analytics-deck" id="analyticsDeck" aria-label="On-chain fee analytics">
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div class="chart-title-block">
+            <h2 class="chart-title">On-chain fee distribution</h2>
+            <p class="chart-subtitle" id="chartSubtitle">
+              Highest cumulative LP fee earners on DLMM Pro. Ember bars highlight wallets without UI whitelist.
+            </p>
+          </div>
+          <div class="chart-controls">
+            <div class="chart-tabs" id="chartTabs" role="tablist" aria-label="Chart view">
+              <button type="button" class="chart-tab active" role="tab" aria-selected="true" data-chart-tab="top-earners">Top 15 Fee Printers</button>
+              <button type="button" class="chart-tab" role="tab" aria-selected="false" data-chart-tab="concentration">Fee Concentration</button>
+            </div>
+            <div class="chart-legend" id="chartLegend"></div>
+          </div>
+        </div>
+        <div class="chart-stage-wrap">
+          <div class="chart-stage" id="chartStage">
+            <div class="chart-empty">Loading chart…</div>
+          </div>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+      </div>
+
+      <aside class="cohort-rail" id="cohortRail" aria-label="Cohort breakdown"></aside>
+    </section>
+
     <section class="toolbar" aria-label="Filters and search">
       <div class="search-wrap">
         <input
@@ -144,6 +172,7 @@
     </footer>
   </div>
 
+  <script src="./charts.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

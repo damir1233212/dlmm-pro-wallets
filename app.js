@@ -8,6 +8,7 @@ const state = {
   sort: "fees_desc",
   page: 1,
   expandedWallet: null,
+  chartTab: "top-earners",
 };
 
 function shortAddr(addr) {
@@ -330,6 +331,11 @@ function renderTable() {
       tdLinks
     );
 
+    tr.dataset.wallet = w.wallet;
+    if (state.expandedWallet === w.wallet) {
+      tr.classList.add("is-selected");
+    }
+
     tr.addEventListener("click", () => {
       state.expandedWallet = state.expandedWallet === w.wallet ? null : w.wallet;
       renderTable();
@@ -449,6 +455,71 @@ function initEvents() {
   });
 
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+  const chartTabs = document.getElementById("chartTabs");
+  if (chartTabs) {
+    chartTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chart-tab");
+      if (!btn) return;
+      chartTabs.querySelectorAll(".chart-tab").forEach((t) => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      state.chartTab = btn.dataset.chartTab || "top-earners";
+      renderAnalytics();
+    });
+  }
+}
+
+function applyCohortFilter(filterName) {
+  const pill = document.querySelector(`.pill[data-filter="${filterName}"]`);
+  if (!pill) return;
+  document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+  pill.classList.add("active");
+  state.filter = filterName;
+  state.page = 1;
+  renderTable();
+  document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function focusWalletInTable(walletAddr) {
+  state.filter = "all";
+  state.eoaOnly = false;
+  state.search = "";
+  state.sort = "fees_desc";
+  document.querySelectorAll(".pill").forEach((p) => {
+    p.classList.toggle("active", p.dataset.filter === "all");
+  });
+  const eoaCb = document.getElementById("eoaOnlyCheckbox");
+  if (eoaCb) eoaCb.checked = false;
+  const searchEl = document.getElementById("searchInput");
+  if (searchEl) searchEl.value = "";
+  const sortEl = document.getElementById("sortSelect");
+  if (sortEl) sortEl.value = "fees_desc";
+
+  const filtered = getFilteredSorted();
+  const idx = filtered.findIndex((w) => w.wallet === walletAddr);
+  if (idx >= 0) {
+    state.page = Math.floor(idx / PAGE_SIZE) + 1;
+  } else {
+    state.page = 1;
+  }
+  state.expandedWallet = walletAddr;
+  renderTable();
+  const row = document.querySelector(`tr.wallet-row[data-wallet="${CSS.escape(walletAddr)}"]`);
+  if (row) {
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function renderAnalytics() {
+  if (!state.data || !window.DlmmCharts) return;
+  window.DlmmCharts.render(state.data, state.chartTab, {
+    onSelectWallet: focusWalletInTable,
+    onApplyFilter: applyCohortFilter,
+  });
 }
 
 async function boot() {
@@ -458,6 +529,7 @@ async function boot() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
     renderSummary();
+    renderAnalytics();
     renderTable();
   } catch (err) {
     const tbody = document.getElementById("walletTableBody");
